@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BoosterPack Studio — TCG Cosplay Pack-Opening Generator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <a href="../index.html" class="btn btn-xs btn-ghost" style="text-decoration:none;margin-right:2px;" title="Zur Studio-Übersicht">← Hub</a>
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="4" y="3" width="16" height="18" rx="2"/>
+            <line x1="4" y1="7.5" x2="20" y2="7.5" stroke-dasharray="2 1.5"/>
+            <path d="M12 10.5l1.3 2.8 3 .3-2.2 2 .7 3-2.8-1.6-2.8 1.6.7-3-2.2-2 3-.3Z" fill="currentColor" stroke="none"/>
+          </svg>
+        </div>
+        <div>
+          <h1>BoosterPack Studio</h1>
+          <span class="brand-sub">TCG Cosplay Pack-Opening Generator</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="testSfxBtn" class="btn btn-ghost" title="Komplette Pack-Opening-Animation mit Sound abspielen">
+          🔊 Opening testen
+        </button>
+        <button id="saveProjectBtn" class="btn btn-ghost" title="Vorlage als JSON speichern">
+          Speichern
+        </button>
+        <button id="loadProjectBtn" class="btn btn-ghost" title="Gespeicherte Vorlage öffnen">
+          Öffnen
+        </button>
+        <input id="loadProjectInput" type="file" accept=".json,application/json" hidden />
+        <button id="exportBtn" class="btn btn-primary" title="Asynchron Frame-für-Frame als MP4 exportieren">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Video exportieren
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <!-- Left Sidebar: Pack Size, Cards, Photos & Pack Theme -->
+      <aside class="sidebar sidebar-left">
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Karten im Pack</h2>
+            <span class="badge" id="cardCountBadge">4</span>
+          </div>
+          <div class="pull-count-row">
+            <button class="pull-chip" data-count="2">2×</button>
+            <button class="pull-chip" data-count="3">3×</button>
+            <button class="pull-chip active" data-count="4">4×</button>
+            <button class="pull-chip" data-count="5">5×</button>
+            <button class="pull-chip" data-count="6">6×</button>
+          </div>
+          <div class="cards-strip-header">
+            <span class="muted small">Letzte = Chase-Hit</span>
+            <label class="btn btn-xs btn-secondary" for="batchPhotosInput" title="Mehrere Fotos auf einmal auf alle Karten laden">
+              + Alle Fotos
+            </label>
+            <input id="batchPhotosInput" type="file" accept="image/*" multiple hidden />
+          </div>
+          <div class="cards-strip" id="cardsStrip"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Fotos &amp; Pack-Logo</h2>
+          </div>
+          <div class="media-grid">
+            <label class="dropzone" id="photoDropzone" for="photoInput">
+              <input id="photoInput" type="file" accept="image/*" hidden />
+              <div class="dropzone-thumb" id="photoThumb"></div>
+              <div class="dropzone-label">
+                <strong>Karten-Foto</strong>
+                <span>Klicken / ziehen</span>
+              </div>
+            </label>
+            <label class="dropzone" id="packLogoDropzone" for="packLogoInput">
+              <input id="packLogoInput" type="file" accept="image/*" hidden />
+              <div class="dropzone-thumb thumb-logo" id="packLogoThumb">
+                <span class="thumb-placeholder">★</span>
+              </div>
+              <div class="dropzone-label">
+                <strong>Pack-Logo</strong>
+                <span>Optional</span>
+              </div>
+            </label>
+          </div>
+          <div class="mini-actions-row">
+            <button id="clearPackLogoBtn" class="btn btn-xs btn-ghost" hidden>Logo entfernen</button>
+            <button id="resetDemoBtn" class="btn btn-xs btn-ghost">Demo-Foto</button>
+          </div>
+          <div class="audio-row">
+            <label class="btn btn-sm btn-secondary audio-btn" for="musicInput">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+              </svg>
+              <span id="musicLabel">Eigene Musik (optional)</span>
+            </label>
+            <input id="musicInput" type="file" accept="audio/*" hidden />
+            <button id="clearMusicBtn" class="icon-btn" title="Musik entfernen" hidden>✕</button>
+          </div>
+        </section>
+
+        <section class="panel panel-grow">
+          <div class="panel-header">
+            <h2>Booster-Design</h2>
+          </div>
+          <div class="theme-list">
+            <button class="theme-card active" data-theme="astral">
+              <span class="theme-swatch sw-astral"></span>
+              <div>
+                <strong>Astral Gold</strong>
+                <small>Saphir-Foil, Sterne &amp; Gold-Crimp</small>
+              </div>
+            </button>
+            <button class="theme-card" data-theme="crimson">
+              <span class="theme-swatch sw-crimson"></span>
+              <div>
+                <strong>Crimson Eclipse</strong>
+                <small>Schwarz-Rot Foil &amp; Glut-Funken</small>
+              </div>
+            </button>
+            <button class="theme-card" data-theme="cyber">
+              <span class="theme-swatch sw-cyber"></span>
+              <div>
+                <strong>Cyber Overdrive</strong>
+                <small>Cyan/Magenta Neon-Foil</small>
+              </div>
+            </button>
+            <button class="theme-card" data-theme="sakura">
+              <span class="theme-swatch sw-sakura"></span>
+              <div>
+                <strong>Sakura Bloom</strong>
+                <small>Roségold-Foil &amp; Blütenblätter</small>
+              </div>
+            </button>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Center Canvas Stage & Timeline -->
+      <main class="stage-area">
+        <div class="stage-toolbar">
+          <div class="stage-info">
+            <span id="phaseBadge" class="status-pill">Pack</span>
+            <span id="stageDimsLabel" class="muted">720 × 1280 (9:16)</span>
+          </div>
+          <div class="stage-toggles">
+            <span class="muted tiny-hint">Ziehen = Foto verschieben · Mausrad = Zoom</span>
+            <button id="jumpPackBtn" class="btn btn-xs btn-ghost">Pack</button>
+            <button id="jumpTearBtn" class="btn btn-xs btn-ghost">Riss</button>
+            <button id="jumpChaseBtn" class="btn btn-xs btn-secondary">Chase-Card</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrapper" id="canvasWrapper">
+          <div class="canvas-frame">
+            <canvas id="stageCanvas" width="720" height="1280"></canvas>
+          </div>
+        </div>
+
+        <div class="timeline-bar">
+          <div class="timeline-controls">
+            <button id="playPauseBtn" class="play-btn" title="Abspielen / Pause (Leertaste)" aria-label="Abspielen">
+              <svg id="playIcon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                <polygon points="6 3 20 12 6 21 6 3"/>
+              </svg>
+              <svg id="pauseIcon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" hidden>
+                <rect x="6" y="4" width="4" height="16" rx="1"/>
+                <rect x="14" y="4" width="4" height="16" rx="1"/>
+              </svg>
+            </button>
+            <button id="stopBtn" class="icon-btn" title="Zum Anfang springen" aria-label="Stopp">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+                <rect x="5" y="5" width="14" height="14" rx="2"/>
+              </svg>
+            </button>
+            <span class="time-readout">
+              <strong id="currentTimeLabel">0.0s</strong>
+              <span class="muted"> / <span id="totalTimeLabel">0.0s</span></span>
+            </span>
+          </div>
+
+          <div class="timeline-track-wrap">
+            <div class="timeline-segments" id="timelineSegments"></div>
+            <input id="timelineScrubber" type="range" min="0" max="12" step="0.01" value="0" aria-label="Zeitleiste" />
+            <div class="timeline-playhead" id="timelinePlayhead"></div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Right Sidebar: Inspector + Social Media Panel -->
+      <aside class="sidebar sidebar-right">
+        <div class="inspector-tabs">
+          <button class="ins-tab active" data-tab="cardTab">Karte</button>
+          <button class="ins-tab" data-tab="fxTab">FX &amp; Sound</button>
+          <button class="ins-tab" data-tab="videoTab">Video</button>
+        </div>
+
+        <!-- Tab: Card & Pack Text -->
+        <div id="cardTab" class="inspector-content active">
+          <div class="subhead" id="editingCardLabel">Karte #1 bearbeiten</div>
+
+          <div class="field">
+            <label for="charNameInput">Charakter-Name</label>
+            <input id="charNameInput" type="text" placeholder="z. B. Luna" />
+          </div>
+          <div class="field">
+            <label for="franchiseInput">Franchise / Serie</label>
+            <input id="franchiseInput" type="text" placeholder="z. B. Honkai / Anime" />
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="cosplayerInput">Cosplayer-Tag</label>
+              <input id="cosplayerInput" type="text" placeholder="@cosplayer" />
+            </div>
+            <div class="field">
+              <label for="photoCreditInput">Foto-Credit</label>
+              <input id="photoCreditInput" type="text" placeholder="@photo" />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="raritySelect">Seltenheit</label>
+              <select id="raritySelect">
+                <option value="common">Common (C)</option>
+                <option value="rare">Rare (R)</option>
+                <option value="ultra">Ultra Rare (SR)</option>
+                <option value="holo">Secret Holo (UR)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cardNumInput">Karten-Nr.</label>
+              <input id="cardNumInput" type="text" placeholder="001/004" />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="elementSelect">Symbol</label>
+              <select id="elementSelect">
+                <option value="star">✦ Stern</option>
+                <option value="fire">🔥 Feuer</option>
+                <option value="ice">❄ Eis</option>
+                <option value="moon">☾ Mond</option>
+                <option value="bolt">⚡ Blitz</option>
+                <option value="leaf">✿ Sakura</option>
+                <option value="heart">♥ Herz</option>
+                <option value="none">Keins</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="badgeTextInput">Badge</label>
+              <input id="badgeTextInput" type="text" maxlength="6" placeholder="UR" />
+            </div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="subhead">Foto-Ausschnitt (bis 1000 %)</div>
+          <div class="field">
+            <label for="photoZoomInput">Zoom <span class="val" id="photoZoomVal">100%</span></label>
+            <input id="photoZoomInput" type="range" min="100" max="1000" step="1" value="100" />
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="photoOffsetXInput">X <span class="val" id="photoOffsetXVal">0%</span></label>
+              <input id="photoOffsetXInput" type="range" min="-50" max="50" step="1" value="0" />
+            </div>
+            <div class="field">
+              <label for="photoOffsetYInput">Y <span class="val" id="photoOffsetYVal">0%</span></label>
+              <input id="photoOffsetYInput" type="range" min="-50" max="50" step="1" value="0" />
+            </div>
+          </div>
+          <button id="resetCropBtn" class="btn btn-sm btn-secondary w-full">Ausschnitt zentrieren</button>
+
+          <div class="divider"></div>
+          <div class="subhead">Booster-Pack Beschriftung</div>
+          <div class="field">
+            <label for="packTitleInput">Pack-Titel</label>
+            <input id="packTitleInput" type="text" value="COSPLAY LEGENDS" />
+          </div>
+          <div class="field">
+            <label for="packSubtitleInput">Edition / Untertitel</label>
+            <input id="packSubtitleInput" type="text" value="VOL. 01 • FOIL EDITION" />
+          </div>
+        </div>
+
+        <!-- Tab: FX & Sound -->
+        <div id="fxTab" class="inspector-content">
+          <div class="subhead">Synthetisierte TCG-Soundeffekte</div>
+          <div class="checks-stack">
+            <label class="check-row">
+              <input id="sfxEnabledInput" type="checkbox" checked />
+              <span>Knister-, Reiß- &amp; Holo-SFX aktiv</span>
+            </label>
+          </div>
+          <div class="field">
+            <label for="sfxVolumeInput">SFX-Lautstärke <span class="val" id="sfxVolumeVal">85%</span></label>
+            <input id="sfxVolumeInput" type="range" min="0" max="150" step="5" value="85" />
+          </div>
+          <div class="field">
+            <label for="musicVolumeInput">Musik-Lautstärke <span class="val" id="musicVolumeVal">45%</span></label>
+            <input id="musicVolumeInput" type="range" min="0" max="100" step="5" value="45" />
+          </div>
+
+          <div class="divider"></div>
+          <div class="subhead">Foil &amp; Atmosphäre</div>
+          <div class="field">
+            <label for="foilStrengthInput">Holografie-Glanz <span class="val" id="foilStrengthVal">75%</span></label>
+            <input id="foilStrengthInput" type="range" min="0" max="100" step="5" value="75" />
+          </div>
+          <div class="field">
+            <label for="fogStrengthInput">Nebel vor dem Chase-Hit <span class="val" id="fogStrengthVal">40%</span></label>
+            <input id="fogStrengthInput" type="range" min="0" max="100" step="5" value="40" />
+          </div>
+          <div class="checks-stack">
+            <label class="check-row">
+              <input id="showFogInput" type="checkbox" checked />
+              <span>Leichter Dunst im Hintergrund</span>
+            </label>
+            <label class="check-row">
+              <input id="showParticlesInput" type="checkbox" checked />
+              <span>Funken &amp; Foil-Konfetti beim Riss</span>
+            </label>
+            <label class="check-row">
+              <input id="showRaysInput" type="checkbox" checked />
+              <span>Spotlight &amp; Lichtstrahlen</span>
+            </label>
+            <label class="check-row">
+              <input id="usePhotoBgInput" type="checkbox" checked />
+              <span>Unscharfes Foto als Hintergrund</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Tab: Video & Export -->
+        <div id="videoTab" class="inspector-content">
+          <div class="field">
+            <label for="aspectSelect">Auflösung &amp; Format</label>
+            <select id="aspectSelect">
+              <option value="720x1280" selected>720 × 1280 (9:16 Reels / TikTok)</option>
+              <option value="1080x1920">1080 × 1920 (9:16 Full HD)</option>
+              <option value="2160x3840">2160 × 3840 (9:16 4K Hochformat)</option>
+              <option value="1080x1350">1080 × 1350 (4:5 Instagram)</option>
+              <option value="1080x1080">1080 × 1080 (1:1 Quadrat)</option>
+              <option value="1280x720">1280 × 720 (16:9 Querformat)</option>
+              <option value="3840x2160">3840 × 2160 (16:9 4K Querformat)</option>
+            </select>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="fpsSelect">FPS</label>
+              <select id="fpsSelect">
+                <option value="30" selected>30 fps</option>
+                <option value="60">60 fps</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="exportFormatSelect">Container</label>
+              <select id="exportFormatSelect">
+                <option value="auto" selected>Auto (MP4)</option>
+                <option value="webm">WebM (VP9)</option>
+                <option value="mp4">MP4 (H.264)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="subhead">Timing des Pack-Openings</div>
+          <div class="field">
+            <label for="packIntroDurInput">Pack zeigen <span class="val" id="packIntroDurVal">1.5s</span></label>
+            <input id="packIntroDurInput" type="range" min="0.8" max="3.5" step="0.1" value="1.5" />
+          </div>
+          <div class="field">
+            <label for="cardHoldDurInput">Karten-Anzeige <span class="val" id="cardHoldDurVal">1.8s</span></label>
+            <input id="cardHoldDurInput" type="range" min="0.9" max="4.0" step="0.1" value="1.8" />
+          </div>
+          <div class="field">
+            <label for="chaseHoldDurInput">Chase-Card (letzte) <span class="val" id="chaseHoldDurVal">3.8s</span></label>
+            <input id="chaseHoldDurInput" type="range" min="2.0" max="7.0" step="0.2" value="3.8" />
+          </div>
+
+          <div class="export-summary">
+            <div>Gesamtdauer: <strong id="exportTotalDurLabel">0.0 s</strong></div>
+            <div class="muted small" id="codecSupportNote">Prüfe Browser-Codecs…</div>
+          </div>
+          <p class="muted small" style="margin: 8px 0 0; line-height: 1.4;">
+            <strong>Frame-für-Frame (WebCodecs)</strong> rendert asynchron Bild für Bild – garantiert flüssig, auch in 4K.
+          </p>
+        </div>
+
+        <!-- Social Media Panel (toggle by typing "florian" in FX & Sound tab) -->
+        <div id="socialPanel" class="social-panel">
+          <div class="social-title">Social Media</div>
+          <div class="social-links">
+            <a class="social-link social-ig" href="https://www.instagram.com/fs_fotografie/" target="_blank" rel="noopener noreferrer" title="Instagram: @fs_fotografie">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2.5" y="2.5" width="19" height="19" rx="5"/>
+                <circle cx="12" cy="12" r="4"/>
+                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+              </svg>
+              <span>fs_fotografie</span>
+            </a>
+            <a class="social-link social-yt" href="https://www.youtube.com/@cosplayfotografie" target="_blank" rel="noopener noreferrer" title="YouTube: @cosplayfotografie">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                <path d="M22.5 7.2a2.7 2.7 0 0 0-1.9-1.9C18.9 4.8 12 4.8 12 4.8s-6.9 0-8.6.5A2.7 2.7 0 0 0 1.5 7.2 28.4 28.4 0 0 0 1 12a28.4 28.4 0 0 0 .5 4.8 2.7 2.7 0 0 0 1.9 1.9c1.7.5 8.6.5 8.6.5s6.9 0 8.6-.5a2.7 2.7 0 0 0 1.9-1.9A28.4 28.4 0 0 0 23 12a28.4 28.4 0 0 0-.5-4.8ZM9.8 15.1V8.9l5.7 3.1-5.7 3.1Z"/>
+              </svg>
+              <span>YouTube</span>
+            </a>
+            <a class="social-link social-ig" href="https://www.instagram.com/cosplayfotografie/" target="_blank" rel="noopener noreferrer" title="Instagram: @cosplayfotografie">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2.5" y="2.5" width="19" height="19" rx="5"/>
+                <circle cx="12" cy="12" r="4"/>
+                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+              </svg>
+              <span>cosplayfotografie</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Export Modal -->
+  <div id="exportModal" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <h3>Booster-Video wird erzeugt…</h3>
+      <p class="muted" id="exportModalStatus">Initialisiere Bild &amp; Sound-Export…</p>
+      <div class="progress-bar">
+        <div class="progress-fill" id="exportProgressFill" style="width: 0%"></div>
+      </div>
+      <div class="modal-meta">
+        <span id="exportProgressPct">0%</span>
+        <span id="exportProgressTime">Frame 0 / 0</span>
+      </div>
+      <div class="modal-actions">
+        <button id="cancelExportBtn" class="btn btn-secondary">Abbrechen</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="mp4-muxer.min.js"></script>
+  <script src="audio.js"></script>
+  <script src="renderer.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

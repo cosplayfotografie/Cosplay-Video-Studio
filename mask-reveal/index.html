@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MaskReveal Studio — Vorher/Nachher Masken-Video Generator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <a href="../index.html" class="btn btn-xs btn-ghost" style="text-decoration:none;margin-right:2px;" title="Zur Studio-Übersicht">← Hub</a>
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="8" stroke-dasharray="3 2"></circle>
+            <circle cx="12" cy="12" r="3.5" fill="currentColor"></circle>
+          </svg>
+        </div>
+        <div>
+          <h1>MaskReveal Studio</h1>
+          <span class="brand-sub">Vorher / Nachher Masken-Video Generator</span>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <div class="mode-switch" role="tablist" aria-label="Arbeitsmodus">
+          <button id="modeEditBtn" class="mode-btn active" role="tab" aria-selected="true" title="Masken zeichnen und verschieben">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+            </svg>
+            Bearbeiten
+          </button>
+          <button id="modePreviewBtn" class="mode-btn" role="tab" aria-selected="false" title="Video-Vorschau abspielen">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="6 3 20 12 6 21 6 3"/>
+            </svg>
+            Vorschau
+          </button>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="loadDemoBtn" class="btn btn-ghost" title="Beispielfotos und 5 Demo-Masken laden">
+          Demo laden
+        </button>
+        <button id="saveProjectBtn" class="btn btn-ghost" title="Masken & Einstellungen als JSON speichern">
+          Speichern
+        </button>
+        <button id="loadProjectBtn" class="btn btn-ghost" title="Gespeichertes Projekt (JSON) öffnen">
+          Öffnen
+        </button>
+        <input id="loadProjectInput" type="file" accept=".json,application/json" hidden />
+        <button id="exportBtn" class="btn btn-primary" title="Animiertes Video erzeugen und herunterladen">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Video exportieren
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <!-- Left Sidebar: Media & Masks -->
+      <aside class="sidebar sidebar-left">
+        <!-- Images Section -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Bilder &amp; Audio</h2>
+          </div>
+          <div class="media-grid">
+            <label class="dropzone" id="beforeDropzone" for="beforeInput">
+              <input id="beforeInput" type="file" accept="image/*" hidden />
+              <div class="dropzone-thumb" id="beforeThumb"></div>
+              <div class="dropzone-label">
+                <strong>Vorher-Bild</strong>
+                <span>Klicken oder ziehen</span>
+              </div>
+            </label>
+            <label class="dropzone" id="afterDropzone" for="afterInput">
+              <input id="afterInput" type="file" accept="image/*" hidden />
+              <div class="dropzone-thumb" id="afterThumb"></div>
+              <div class="dropzone-label">
+                <strong>Nachher-Bild</strong>
+                <span>Klicken oder ziehen</span>
+              </div>
+            </label>
+          </div>
+          <div class="audio-row">
+            <label class="btn btn-sm btn-secondary audio-btn" for="audioInput">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+              </svg>
+              <span id="audioLabel">Audio hinzufügen (optional)</span>
+            </label>
+            <input id="audioInput" type="file" accept="audio/*" hidden />
+            <button id="clearAudioBtn" class="icon-btn" title="Audio entfernen" hidden>✕</button>
+          </div>
+        </section>
+
+        <!-- Tools Section -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Maske erstellen</h2>
+          </div>
+          <div class="tool-grid">
+            <button class="tool-btn" data-tool="linear" title="Linearer Verlauf (Taste 1)">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="3" width="18" height="18" rx="3"/>
+                <line x1="4" y1="16" x2="16" y2="4"/>
+                <line x1="8" y1="20" x2="20" y2="8"/>
+              </svg>
+              <span>Linear</span>
+            </button>
+            <button class="tool-btn active" data-tool="radial" title="Radialer Verlauf (Taste 2)">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+                <ellipse cx="12" cy="12" rx="9" ry="7"/>
+                <ellipse cx="12" cy="12" rx="4.5" ry="3.5" stroke-dasharray="2 2"/>
+                <circle cx="12" cy="12" r="1.3" fill="currentColor"/>
+              </svg>
+              <span>Radial</span>
+            </button>
+            <button class="tool-btn" data-tool="brush" title="Pinsel-Maske (Taste 3)">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M9.06 11.9 17.13 3.83a2.12 2.12 0 1 1 3 3L12.06 14.9"/>
+                <path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02Z"/>
+              </svg>
+              <span>Pinsel</span>
+            </button>
+            <button class="tool-btn" data-tool="select" title="Auswählen & Verschieben (Taste V)">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M4 4l7.07 17 2.51-7.39L21 11.07Z"/>
+              </svg>
+              <span>Wählen</span>
+            </button>
+          </div>
+          <p class="tool-hint" id="toolHint">
+            Auf dem Bild klicken &amp; ziehen, um eine neue radiale Maske zu erstellen.
+          </p>
+        </section>
+
+        <!-- Masks List -->
+        <section class="panel panel-grow">
+          <div class="panel-header">
+            <h2>Masken <span class="badge" id="maskCountBadge">0</span></h2>
+            <button id="addMaskQuickBtn" class="btn btn-xs btn-secondary" title="Neue leere Maske mit aktuellem Werkzeug anlegen">
+              + Neu
+            </button>
+          </div>
+          <div id="maskList" class="mask-list">
+            <div class="empty-state">
+              Noch keine Masken.<br />Ziehe direkt auf dem Bild oder klicke <strong>Demo laden</strong>.
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Center Canvas Stage + Timeline -->
+      <main class="stage-area">
+        <div class="stage-toolbar">
+          <div class="stage-info">
+            <span id="stageStatusBadge" class="status-pill">Editor</span>
+            <span id="stageDimsLabel" class="muted">1080 × 1920 (9:16)</span>
+          </div>
+          <div class="stage-toggles">
+            <label class="toggle-chip" title="Zeigt im Bearbeiten-Modus kurz das Nachher-Bild zum Vergleich">
+              <input id="peekAfterToggle" type="checkbox" />
+              <span>Nachher zeigen</span>
+            </label>
+            <button id="undoStrokeBtn" class="btn btn-xs btn-ghost" title="Letzten Pinselstrich rückgängig (Strg+Z)" disabled>
+              ↶ Rückgängig
+            </button>
+            <button id="clearStrokesBtn" class="btn btn-xs btn-ghost" title="Alle Pinselstriche dieser Maske löschen" disabled>
+              Striche leeren
+            </button>
+          </div>
+        </div>
+
+        <div class="canvas-wrapper" id="canvasWrapper">
+          <div class="canvas-frame" id="canvasFrame">
+            <canvas id="stageCanvas" width="720" height="1280"></canvas>
+            <div class="brush-cursor-preview" id="brushCursorPreview" hidden></div>
+          </div>
+        </div>
+
+        <!-- Bottom Timeline Bar -->
+        <div class="timeline-bar">
+          <div class="timeline-controls">
+            <button id="playPauseBtn" class="play-btn" title="Abspielen / Pause (Leertaste)" aria-label="Abspielen">
+              <svg id="playIcon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                <polygon points="6 3 20 12 6 21 6 3"/>
+              </svg>
+              <svg id="pauseIcon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" hidden>
+                <rect x="6" y="4" width="4" height="16" rx="1"/>
+                <rect x="14" y="4" width="4" height="16" rx="1"/>
+              </svg>
+            </button>
+            <button id="stopBtn" class="icon-btn" title="Zum Anfang springen" aria-label="Stopp">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+                <rect x="5" y="5" width="14" height="14" rx="2"/>
+              </svg>
+            </button>
+            <span class="time-readout">
+              <strong id="currentTimeLabel">0.0s</strong>
+              <span class="muted"> / <span id="totalTimeLabel">0.0s</span></span>
+            </span>
+          </div>
+
+          <div class="timeline-track-wrap">
+            <div class="timeline-segments" id="timelineSegments"></div>
+            <input id="timelineScrubber" type="range" min="0" max="10" step="0.01" value="0" aria-label="Zeitleiste" />
+            <div class="timeline-playhead" id="timelinePlayhead"></div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Right Sidebar: Properties & Export Settings -->
+      <aside class="sidebar sidebar-right">
+        <div class="inspector-tabs">
+          <button class="ins-tab active" data-tab="maskTab">Maske</button>
+          <button class="ins-tab" data-tab="styleTab">Stil &amp; EXIF</button>
+          <button class="ins-tab" data-tab="videoTab">Video</button>
+        </div>
+
+        <!-- Tab: Selected Mask -->
+        <div id="maskTab" class="inspector-content active">
+          <div id="noMaskSelected" class="empty-state">
+            Wähle eine Maske aus der Liste oder erstelle eine neue auf dem Bild.
+          </div>
+
+          <div id="maskPropsForm" hidden>
+            <div class="field">
+              <label for="maskNameInput">Beschriftung (im Video)</label>
+              <input id="maskNameInput" type="text" placeholder="z. B. Mask1-Shadow" />
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="maskTypeSelect">Typ</label>
+                <select id="maskTypeSelect">
+                  <option value="linear">Linearer Verlauf</option>
+                  <option value="radial">Radialer Verlauf</option>
+                  <option value="brush">Pinsel-Maske</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="maskDurationInput">Dauer (s)</label>
+                <input id="maskDurationInput" type="number" min="0.4" max="10" step="0.1" value="2.0" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="maskFeatherInput">Weichheit (Feather) <span class="val" id="maskFeatherVal">50%</span></label>
+              <input id="maskFeatherInput" type="range" min="0" max="100" step="1" value="50" />
+            </div>
+
+            <div class="field" id="brushSizeField" hidden>
+              <label for="brushSizeInput">Pinselgröße <span class="val" id="brushSizeVal">12%</span></label>
+              <input id="brushSizeInput" type="range" min="2" max="35" step="0.5" value="12" />
+            </div>
+
+            <div class="field" id="radialRotationField" hidden>
+              <label for="radialRotationInput">Drehung <span class="val" id="radialRotationVal">0°</span></label>
+              <input id="radialRotationInput" type="range" min="-180" max="180" step="1" value="0" />
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="maskOpacityInput">Deckkraft <span class="val" id="maskOpacityVal">55%</span></label>
+                <input id="maskOpacityInput" type="range" min="15" max="95" step="1" value="55" />
+              </div>
+              <div class="field">
+                <label for="maskColorInput">Farbe</label>
+                <input id="maskColorInput" type="color" value="#e01414" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="maskLabelYInput">Text-Position (Y) <span class="val" id="maskLabelYVal">18%</span></label>
+              <input id="maskLabelYInput" type="range" min="5" max="92" step="1" value="18" />
+            </div>
+
+            <div class="checks-stack">
+              <label class="check-row">
+                <input id="maskInvertInput" type="checkbox" />
+                <span>Maske invertieren (Außenbereich)</span>
+              </label>
+              <label class="check-row">
+                <input id="maskAnimateInput" type="checkbox" checked />
+                <span>Aufbau-Animation abspielen</span>
+              </label>
+              <label class="check-row">
+                <input id="maskVisibleInput" type="checkbox" checked />
+                <span>Maske im Video anzeigen</span>
+              </label>
+            </div>
+
+            <div class="field-actions">
+              <button id="duplicateMaskBtn" class="btn btn-sm btn-secondary">Duplizieren</button>
+              <button id="deleteMaskBtn" class="btn btn-sm btn-danger">Löschen</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Style & EXIF -->
+        <div id="styleTab" class="inspector-content">
+          <div class="field">
+            <label for="revealModeSelect">Effekt-Modus</label>
+            <select id="revealModeSelect">
+              <option value="reference">Referenz-Stil (Rote Masken auf Vorher)</option>
+              <option value="progressive">Progressiv (Nachher maskenweise einblenden)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="frameStyleSelect">Rahmen-Layout</label>
+            <select id="frameStyleSelect">
+              <option value="exif-bar">EXIF-Balken unten (schwarz → weiß)</option>
+              <option value="full">Vollbild ohne Balken</option>
+            </select>
+          </div>
+
+          <div class="field" id="barHeightField">
+            <label for="barHeightInput">Balkenhöhe unten <span class="val" id="barHeightVal">16%</span></label>
+            <input id="barHeightInput" type="range" min="8" max="26" step="1" value="16" />
+          </div>
+
+          <div class="field">
+            <label for="exifLine1Input">EXIF Zeile 1 (Nachher-Bild)</label>
+            <input id="exifLine1Input" type="text" value="Shot on ILCE-7M4 SONY" />
+          </div>
+          <div class="field">
+            <label for="exifLine2Input">EXIF Zeile 2</label>
+            <input id="exifLine2Input" type="text" value="88mm  f/4.5  1/640s  ISO250" />
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="field">
+            <label for="labelSizeInput">Schriftgröße <span class="val" id="labelSizeVal">5.6%</span></label>
+            <input id="labelSizeInput" type="range" min="2.8" max="9" step="0.2" value="5.6" />
+          </div>
+          <div class="field">
+            <label for="labelColorInput">Textfarbe</label>
+            <input id="labelColorInput" type="color" value="#ffffff" />
+          </div>
+          <div class="checks-stack">
+            <label class="check-row">
+              <input id="labelGlowInput" type="checkbox" checked />
+              <span>Weißer Glow-Effekt hinter Text</span>
+            </label>
+            <label class="check-row">
+              <input id="showGuidesInput" type="checkbox" checked />
+              <span>Hilfslinien &amp; Anfasser im Video zeigen</span>
+            </label>
+            <label class="check-row">
+              <input id="showPinsInput" type="checkbox" checked />
+              <span>Vorherige Masken-Pins einblenden</span>
+            </label>
+            <label class="check-row">
+              <input id="showCursorInput" type="checkbox" checked />
+              <span>Zeichen-/Pinsel-Cursor animieren</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Tab: Video & Export -->
+        <div id="videoTab" class="inspector-content">
+          <div class="field">
+            <label for="aspectSelect">Auflösung &amp; Format</label>
+            <select id="aspectSelect">
+              <option value="720x1280" selected>720 × 1280 (9:16 Reels / TikTok)</option>
+              <option value="1080x1920">1080 × 1920 (9:16 Full HD)</option>
+              <option value="1080x1350">1080 × 1350 (4:5 Instagram Feed)</option>
+              <option value="1080x1080">1080 × 1080 (1:1 Quadrat)</option>
+              <option value="1280x720">1280 × 720 (16:9 HD)</option>
+              <option value="1920x1080">1920 × 1080 (16:9 Full HD)</option>
+            </select>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="fpsSelect">FPS</label>
+              <select id="fpsSelect">
+                <option value="30" selected>30 fps</option>
+                <option value="60">60 fps</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="exportFormatSelect">Container</label>
+              <select id="exportFormatSelect">
+                <option value="auto" selected>Auto (MP4)</option>
+                <option value="webm">WebM (VP9)</option>
+                <option value="mp4">MP4 (H.264)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="fitModeSelect">Bild-Einpassung</label>
+            <select id="fitModeSelect">
+              <option value="cover" selected>Ausfüllen (Cover / Zuschneiden)</option>
+              <option value="contain">Ganzes Bild zeigen (Contain)</option>
+            </select>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="field">
+            <label for="introDurationInput">Vorher-Intro (s) <span class="val" id="introDurationVal">0.0s</span></label>
+            <input id="introDurationInput" type="range" min="0" max="4" step="0.2" value="0" />
+          </div>
+          <div class="field">
+            <label for="afterDurationInput">Nachher-Anzeige (s) <span class="val" id="afterDurationVal">4.0s</span></label>
+            <input id="afterDurationInput" type="range" min="1" max="10" step="0.2" value="4.0" />
+          </div>
+
+          <div class="field">
+            <label for="transitionSelect">Übergang zu Nachher</label>
+            <select id="transitionSelect">
+              <option value="cut" selected>Harter Schnitt (Referenz-Stil)</option>
+              <option value="crossfade">Weiche Überblendung</option>
+              <option value="wipe">Wischblende (Links → Rechts)</option>
+              <option value="flash">Weißer Blitz (Flash Reveal)</option>
+            </select>
+          </div>
+
+          <div class="field" id="transitionDurField">
+            <label for="transitionDurInput">Übergangsdauer (s) <span class="val" id="transitionDurVal">0.6s</span></label>
+            <input id="transitionDurInput" type="range" min="0.2" max="2" step="0.1" value="0.6" />
+          </div>
+
+          <div class="export-summary">
+            <div>Gesamtdauer: <strong id="exportTotalDurLabel">0.0 s</strong></div>
+            <div class="muted small" id="codecSupportNote">Prüfe Browser-Codecs…</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Export Progress Modal -->
+  <div id="exportModal" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <h3>Video wird erzeugt…</h3>
+      <p class="muted" id="exportModalStatus">Initialisiere Aufnahme in Echtzeit…</p>
+      <div class="progress-bar">
+        <div class="progress-fill" id="exportProgressFill" style="width: 0%"></div>
+      </div>
+      <div class="modal-meta">
+        <span id="exportProgressPct">0%</span>
+        <span id="exportProgressTime">0.0s / 0.0s</span>
+      </div>
+      <div class="modal-actions">
+        <button id="cancelExportBtn" class="btn btn-secondary">Abbrechen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="renderer.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

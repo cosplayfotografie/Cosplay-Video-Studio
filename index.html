@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cosplay Video Studio — Browser-Tools für kurze Cosplay-Videos</title>
+  <meta name="description" content="Drei lokale HTML5-Web-Apps für kurze Cosplay-Videos direkt im Browser: MaskReveal Studio, GachaCard Studio und BoosterPack Studio." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient ambient-a" aria-hidden="true"></div>
+  <div class="ambient ambient-b" aria-hidden="true"></div>
+
+  <div class="page">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+            <path d="M12 2l2.35 6.95L21.5 12l-7.15 3.05L12 22l-2.35-6.95L2.5 12l7.15-3.05L12 2z"/>
+          </svg>
+        </span>
+        <span class="brand-name">Cosplay Video Studio</span>
+      </div>
+
+      <nav class="quick-nav" aria-label="Schnellzugriff">
+        <a href="./mask-reveal/">MaskReveal</a>
+        <a href="./gacha-card/">GachaCard</a>
+        <a href="./booster-pack/">BoosterPack</a>
+      </nav>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="pill">
+        <span class="pill-dot"></span>
+        100 % lokal im Browser · Kein Upload · Keine Installation
+      </div>
+      <h1>Verwandle Cosplay-Fotos in<br /><span class="gradient-text">cinematische Kurzvideos</span></h1>
+      <p class="hero-sub">
+        Drei spezialisierte HTML5-Studios für Reels, TikToks &amp; Shorts – vom Lightroom-Masken-Breakdown
+        bis zum 3D-Gacha-Pull und TCG-Booster-Pack-Opening mit Soundeffekten und flüssigem MP4-Export.
+      </p>
+    </section>
+
+    <!-- 3 Tool Cards -->
+    <main class="cards-grid">
+      <!-- Tool 1: MaskReveal Studio -->
+      <article class="tool-card card-red">
+        <a class="card-preview" href="./mask-reveal/" aria-label="MaskReveal Studio öffnen">
+          <svg viewBox="0 0 360 220" width="100%" height="100%" role="img" aria-label="Vorschau MaskReveal Studio">
+            <defs>
+              <linearGradient id="mrBg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#141820"/>
+                <stop offset="100%" stop-color="#0b0d12"/>
+              </linearGradient>
+              <radialGradient id="mrMask" cx="50%" cy="46%" r="34%">
+                <stop offset="0%" stop-color="#ef4444" stop-opacity="0.62"/>
+                <stop offset="72%" stop-color="#ef4444" stop-opacity="0.28"/>
+                <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="360" height="220" fill="url(#mrBg)"/>
+            <!-- Phone frame -->
+            <rect x="128" y="14" width="104" height="192" rx="10" fill="#18212b" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
+            <rect x="128" y="176" width="104" height="30" rx="0" fill="#000"/>
+            <!-- Soft abstract portrait glow -->
+            <ellipse cx="180" cy="96" rx="28" ry="34" fill="#334155" opacity="0.6"/>
+            <circle cx="180" cy="86" r="14" fill="#64748b" opacity="0.55"/>
+            <!-- Radial red Lightroom mask -->
+            <ellipse cx="180" cy="92" rx="44" ry="40" fill="url(#mrMask)"/>
+            <ellipse cx="180" cy="92" rx="34" ry="30" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.2"/>
+            <ellipse cx="180" cy="92" rx="20" ry="18" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="1" stroke-dasharray="3 2"/>
+            <circle cx="180" cy="92" r="2.6" fill="#111" stroke="#fff" stroke-width="1.2"/>
+            <!-- Linear hairline -->
+            <line x1="128" y1="154" x2="220" y2="54" stroke="rgba(255,255,255,0.45)" stroke-width="0.9"/>
+            <line x1="142" y1="176" x2="232" y2="76" stroke="rgba(255,255,255,0.28)" stroke-width="0.9"/>
+            <!-- Label -->
+            <text x="180" y="42" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="700" font-family="Inter, sans-serif">Mask3-LightGlow</text>
+            <!-- EXIF strip preview -->
+            <rect x="148" y="186" width="64" height="4" rx="2" fill="rgba(255,255,255,0.35)"/>
+            <rect x="158" y="193" width="44" height="3" rx="1.5" fill="rgba(255,255,255,0.2)"/>
+          </svg>
+        </a>
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="tag tag-red">Vorher / Nachher</span>
+            <span class="meta-text">Lightroom-Stil</span>
+          </div>
+          <h2>MaskReveal Studio</h2>
+          <p>
+            Zeichne lineare, radiale und Pinsel-Masken direkt auf dein Bild, beschrifte sie im Glow-Stil
+            und erzeuge ein Editing-Breakdown-Video mit optionalem EXIF-Balken.
+          </p>
+          <ul class="feat-list">
+            <li>Linear-, Radial- &amp; animierte Pinsel-Masken</li>
+            <li>Vorher/Nachher-Übergänge &amp; EXIF-Leiste</li>
+            <li>Audio-Upload &amp; JSON-Vorlagen</li>
+          </ul>
+          <a class="cta cta-red" href="./mask-reveal/">
+            MaskReveal starten
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </article>
+
+      <!-- Tool 2: GachaCard Studio -->
+      <article class="tool-card card-gold">
+        <a class="card-preview" href="./gacha-card/" aria-label="GachaCard Studio öffnen">
+          <svg viewBox="0 0 360 220" width="100%" height="100%" role="img" aria-label="Vorschau GachaCard Studio">
+            <defs>
+              <linearGradient id="gcBg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#19162e"/>
+                <stop offset="100%" stop-color="#090a12"/>
+              </linearGradient>
+              <linearGradient id="gcBorder" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fef08a"/>
+                <stop offset="50%" stop-color="#f59e0b"/>
+                <stop offset="100%" stop-color="#fb7185"/>
+              </linearGradient>
+              <radialGradient id="gcGlow" cx="50%" cy="50%" r="45%">
+                <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.45"/>
+                <stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="360" height="220" fill="url(#gcBg)"/>
+            <circle cx="180" cy="110" r="96" fill="url(#gcGlow)"/>
+            <!-- Magic ring -->
+            <circle cx="180" cy="110" r="76" fill="none" stroke="rgba(251,191,36,0.35)" stroke-width="1"/>
+            <circle cx="180" cy="110" r="68" fill="none" stroke="rgba(251,191,36,0.22)" stroke-width="1" stroke-dasharray="4 4"/>
+            <!-- Back cards peeking -->
+            <rect x="114" y="34" width="90" height="146" rx="8" fill="#1e2240" stroke="rgba(192,132,252,0.55)" stroke-width="1.2" transform="rotate(-12 159 107)"/>
+            <rect x="156" y="34" width="90" height="146" rx="8" fill="#1e2240" stroke="rgba(56,189,248,0.5)" stroke-width="1.2" transform="rotate(12 201 107)"/>
+            <!-- Main SSR card -->
+            <rect x="128" y="24" width="104" height="172" rx="10" fill="url(#gcBorder)"/>
+            <rect x="133" y="29" width="94" height="162" rx="7" fill="#1b1838"/>
+            <!-- Halo & silhouette -->
+            <circle cx="180" cy="86" r="24" fill="rgba(253,230,138,0.35)"/>
+            <ellipse cx="180" cy="134" rx="26" ry="38" fill="#0d0e1c"/>
+            <circle cx="180" cy="89" r="10" fill="#0d0e1c"/>
+            <!-- Badge -->
+            <rect x="139" y="35" width="24" height="13" rx="4" fill="rgba(0,0,0,0.65)" stroke="#fbbf24" stroke-width="0.9"/>
+            <text x="151" y="44.5" text-anchor="middle" fill="#fef08a" font-size="7.5" font-weight="800" font-family="Inter, sans-serif">SSR</text>
+            <!-- Stars & text -->
+            <text x="180" y="156" text-anchor="middle" fill="#fde047" font-size="10" font-family="Inter, sans-serif">★★★★★</text>
+            <text x="180" y="170" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800" font-family="Inter, sans-serif">Celestia</text>
+            <text x="180" y="180" text-anchor="middle" fill="rgba(254,240,138,0.8)" font-size="5.5" font-weight="700" font-family="Inter, sans-serif">STARLIGHT CHRONICLES</text>
+          </svg>
+        </a>
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="tag tag-gold">1× bis 10× Pull</span>
+            <span class="meta-text">3D-Flip &amp; SFX</span>
+          </div>
+          <h2>GachaCard Studio</h2>
+          <p>
+            Inszeniere 1–10 Cosplay-Fotos wie einen epischen Gacha-Pull – mit Nebel, Auflade-Blitzen,
+            Fake-Out-Upgrade, 3D-Flip, Holo-Foil und synthetisierten Soundeffekten.
+          </p>
+          <ul class="feat-list">
+            <li>4 Seltenheiten (R, SR, SSR, UR Holo) &amp; 4 Themes</li>
+            <li>Zoom bis 1000 % &amp; 4K Hoch-/Querformat</li>
+            <li>Offline Frame-für-Frame-MP4 (WebCodecs)</li>
+          </ul>
+          <a class="cta cta-gold" href="./gacha-card/">
+            GachaCard starten
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </article>
+
+      <!-- Tool 3: BoosterPack Studio -->
+      <article class="tool-card card-blue">
+        <a class="card-preview" href="./booster-pack/" aria-label="BoosterPack Studio öffnen">
+          <svg viewBox="0 0 360 220" width="100%" height="100%" role="img" aria-label="Vorschau BoosterPack Studio">
+            <defs>
+              <linearGradient id="bpBg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0a1f3a"/>
+                <stop offset="100%" stop-color="#070910"/>
+              </linearGradient>
+              <linearGradient id="bpFoil" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#0f172a"/>
+                <stop offset="22%" stop-color="#1d4ed8"/>
+                <stop offset="48%" stop-color="#172554"/>
+                <stop offset="78%" stop-color="#38bdf8"/>
+                <stop offset="100%" stop-color="#0f172a"/>
+              </linearGradient>
+              <radialGradient id="bpSpark" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+                <stop offset="40%" stop-color="#38bdf8" stop-opacity="0.5"/>
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="360" height="220" fill="url(#bpBg)"/>
+            <!-- Pack body -->
+            <rect x="128" y="42" width="104" height="158" rx="4" fill="url(#bpFoil)" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+            <!-- Bottom crimp -->
+            <rect x="128" y="185" width="104" height="15" fill="rgba(255,255,255,0.12)"/>
+            <line x1="128" y1="185" x2="232" y2="185" stroke="#fbbf24" stroke-width="2"/>
+            <!-- Emblem -->
+            <circle cx="180" cy="126" r="28" fill="rgba(8,10,20,0.6)" stroke="#fbbf24" stroke-width="2"/>
+            <path d="M180 105l5 15 15 6-15 6-5 15-5-15-15-6 15-6Z" fill="#fde047"/>
+            <!-- Title -->
+            <text x="180" y="78" text-anchor="middle" fill="#fff" font-size="9" font-weight="900" font-family="Inter, sans-serif">COSPLAY</text>
+            <text x="180" y="88" text-anchor="middle" fill="#93c5fd" font-size="6.5" font-weight="700" font-family="Inter, sans-serif">LEGENDS • VOL. 01</text>
+            <!-- Lifted top crimp strip -->
+            <g transform="translate(10,-16) rotate(12 180 34)">
+              <rect x="128" y="24" width="104" height="18" rx="2" fill="url(#bpFoil)" stroke="#fbbf24" stroke-width="1.4"/>
+            </g>
+            <!-- Laser tear spark -->
+            <line x1="124" y1="42" x2="236" y2="42" stroke="#fff" stroke-width="2.5"/>
+            <circle cx="204" cy="42" r="24" fill="url(#bpSpark)"/>
+            <!-- Count pill -->
+            <rect x="150" y="164" width="60" height="13" rx="6.5" fill="rgba(0,0,0,0.65)" stroke="#fbbf24" stroke-width="1"/>
+            <text x="180" y="172.8" text-anchor="middle" fill="#fff" font-size="6" font-weight="800" font-family="Inter, sans-serif">4 CARDS</text>
+          </svg>
+        </a>
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="tag tag-blue">2× bis 6× Pack</span>
+            <span class="meta-text">Foil-Riss &amp; Chase</span>
+          </div>
+          <h2>BoosterPack Studio</h2>
+          <p>
+            Reiße ein metallisches TCG-Booster-Pack per Laser-Schnitt auf, ziehe deinen Karten-Stapel
+            heraus und enthülle am Ende die funkelnde Secret-Holo-Chase-Card.
+          </p>
+          <ul class="feat-list">
+            <li>Foil-Pack mit eigenem Titel &amp; Logo</li>
+            <li>Knister-, Reiß-, Flick- &amp; Fanfaren-SFX</li>
+            <li>Zoom bis 1000 %, 4K &amp; WebCodecs MP4</li>
+          </ul>
+          <a class="cta cta-blue" href="./booster-pack/">
+            BoosterPack starten
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </article>
+    </main>
+
+    <!-- Highlights Strip -->
+    <section class="highlights" aria-label="Technische Vorteile">
+      <div class="hl-item">
+        <strong>100 % privat &amp; lokal</strong>
+        <span>Deine Fotos verlassen niemals deinen Browser.</span>
+      </div>
+      <div class="hl-item">
+        <strong>Offline Frame-für-Frame MP4</strong>
+        <span>WebCodecs + H.264/AAC – flüssig auch auf langsamen PCs.</span>
+      </div>
+      <div class="hl-item">
+        <strong>Reels bis 4K</strong>
+        <span>9:16, 4:5, 1:1, 16:9 sowie 4K Hoch- &amp; Querformat.</span>
+      </div>
+      <div class="hl-item">
+        <strong>Sound direkt integriert</strong>
+        <span>Synthetisierte SFX oder eigene Musikspur.</span>
+      </div>
+    </section>
+
+    <!-- Footer with Social Media -->
+    <footer class="footer">
+      <div class="footer-note">
+        Erstellt für Cosplay- &amp; Porträtfotografie · Empfohlen: Chrome / Edge / Brave
+      </div>
+      <div class="socials">
+        <a href="https://www.instagram.com/fs_fotografie/" target="_blank" rel="noopener noreferrer" class="soc soc-ig">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="5"/>
+            <circle cx="12" cy="12" r="4"/>
+            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+          </svg>
+          <span>@fs_fotografie</span>
+        </a>
+        <a href="https://www.youtube.com/@cosplayfotografie" target="_blank" rel="noopener noreferrer" class="soc soc-yt">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+            <path d="M22.5 7.2a2.7 2.7 0 0 0-1.9-1.9C18.9 4.8 12 4.8 12 4.8s-6.9 0-8.6.5A2.7 2.7 0 0 0 1.5 7.2 28.4 28.4 0 0 0 1 12a28.4 28.4 0 0 0 .5 4.8 2.7 2.7 0 0 0 1.9 1.9c1.7.5 8.6.5 8.6.5s6.9 0 8.6-.5a2.7 2.7 0 0 0 1.9-1.9A28.4 28.4 0 0 0 23 12a28.4 28.4 0 0 0-.5-4.8ZM9.8 15.1V8.9l5.7 3.1-5.7 3.1Z"/>
+          </svg>
+          <span>YouTube</span>
+        </a>
+        <a href="https://www.instagram.com/cosplayfotografie/" target="_blank" rel="noopener noreferrer" class="soc soc-ig">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="5"/>
+            <circle cx="12" cy="12" r="4"/>
+            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+          </svg>
+          <span>@cosplayfotografie</span>
+        </a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

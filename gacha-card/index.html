@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GachaCard Studio — Cosplay Pull-Video Generator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <a href="../index.html" class="btn btn-xs btn-ghost" style="text-decoration:none;margin-right:2px;" title="Zur Studio-Übersicht">← Hub</a>
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+            <path d="M12 2l2.35 6.95L21.5 12l-7.15 3.05L12 22l-2.35-6.95L2.5 12l7.15-3.05L12 2z"/>
+          </svg>
+        </div>
+        <div>
+          <h1>GachaCard Studio</h1>
+          <span class="brand-sub">Cosplay Pull &amp; Character-Card Generator</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="testSfxBtn" class="btn btn-ghost" title="Synthetisierte Gacha-Soundeffekte kurz testen">
+          🔊 SFX testen
+        </button>
+        <button id="saveProjectBtn" class="btn btn-ghost" title="Karten-Einstellungen als JSON speichern">
+          Speichern
+        </button>
+        <button id="loadProjectBtn" class="btn btn-ghost" title="Gespeicherte Vorlage öffnen">
+          Öffnen
+        </button>
+        <input id="loadProjectInput" type="file" accept=".json,application/json" hidden />
+        <button id="exportBtn" class="btn btn-primary" title="Video mit Effekten und Sound exportieren">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Video exportieren
+        </button>
+      </div>
+    </header>
+
+    <!-- Workspace -->
+    <div class="workspace">
+      <!-- Left Sidebar: Media & Style Presets -->
+      <aside class="sidebar sidebar-left">
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Pull-Anzahl &amp; Karten</h2>
+            <span class="badge" id="cardCountBadge">1</span>
+          </div>
+          <div class="pull-count-row">
+            <button class="pull-chip active" data-count="1">1×</button>
+            <button class="pull-chip" data-count="2">2×</button>
+            <button class="pull-chip" data-count="3">3×</button>
+            <button class="pull-chip" data-count="5">5×</button>
+            <button class="pull-chip" data-count="10">10×</button>
+          </div>
+          <div class="cards-strip-header">
+            <span class="muted small">Karte bearbeiten:</span>
+            <label class="btn btn-xs btn-secondary" for="batchPhotosInput" title="Mehrere Fotos auf einmal für alle Karten laden">
+              + Alle Fotos
+            </label>
+            <input id="batchPhotosInput" type="file" accept="image/*" multiple hidden />
+          </div>
+          <div class="cards-strip" id="cardsStrip"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Bilder &amp; Logo</h2>
+          </div>
+          <div class="media-grid">
+            <label class="dropzone" id="photoDropzone" for="photoInput">
+              <input id="photoInput" type="file" accept="image/*" hidden />
+              <div class="dropzone-thumb" id="photoThumb"></div>
+              <div class="dropzone-label">
+                <strong>Cosplay-Foto</strong>
+                <span>Klicken / ziehen</span>
+              </div>
+            </label>
+            <label class="dropzone" id="backLogoDropzone" for="backLogoInput">
+              <input id="backLogoInput" type="file" accept="image/*" hidden />
+              <div class="dropzone-thumb thumb-logo" id="backLogoThumb">
+                <span class="thumb-placeholder">★</span>
+              </div>
+              <div class="dropzone-label">
+                <strong>Rückseiten-Logo</strong>
+                <span>Optional</span>
+              </div>
+            </label>
+          </div>
+          <div class="mini-actions-row">
+            <button id="clearBackLogoBtn" class="btn btn-xs btn-ghost" hidden>Logo entfernen</button>
+            <button id="resetDemoBtn" class="btn btn-xs btn-ghost">Demo-Bild</button>
+          </div>
+          <div class="audio-row">
+            <label class="btn btn-sm btn-secondary audio-btn" for="musicInput">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+              </svg>
+              <span id="musicLabel">Eigene Musik (optional)</span>
+            </label>
+            <input id="musicInput" type="file" accept="audio/*" hidden />
+            <button id="clearMusicBtn" class="icon-btn" title="Musik entfernen" hidden>✕</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Seltenheit (Rarity)</h2>
+          </div>
+          <div class="rarity-grid">
+            <button class="rarity-btn" data-rarity="3" title="3 Sterne — Blau / Silber">
+              <span class="r-dot r-blue"></span>
+              <strong>3★</strong>
+              <small>Rare</small>
+            </button>
+            <button class="rarity-btn" data-rarity="4" title="4 Sterne — Violett">
+              <span class="r-dot r-purple"></span>
+              <strong>4★</strong>
+              <small>SR</small>
+            </button>
+            <button class="rarity-btn active" data-rarity="5" title="5 Sterne — Gold">
+              <span class="r-dot r-gold"></span>
+              <strong>5★</strong>
+              <small>SSR</small>
+            </button>
+            <button class="rarity-btn" data-rarity="6" title="Prismatic — Regenbogen Holo">
+              <span class="r-dot r-rainbow"></span>
+              <strong>UR</strong>
+              <small>Holo</small>
+            </button>
+          </div>
+          <label class="check-row mt-10" title="Startet kurz lila (4★) und bricht beim Aufladen mit Blitz in die höhere Seltenheit auf">
+            <input id="fakeOutInput" type="checkbox" checked />
+            <span>Fake-Out Teaser (Lila → Upgrade!)</span>
+          </label>
+        </section>
+
+        <section class="panel panel-grow">
+          <div class="panel-header">
+            <h2>Design-Theme</h2>
+          </div>
+          <div class="theme-list">
+            <button class="theme-card active" data-theme="astral">
+              <span class="theme-swatch sw-astral"></span>
+              <div>
+                <strong>Astral Gold</strong>
+                <small>Sterne, Kompass &amp; Lichtstrahlen</small>
+              </div>
+            </button>
+            <button class="theme-card" data-theme="gothic">
+              <span class="theme-swatch sw-gothic"></span>
+              <div>
+                <strong>Dark Gothic</strong>
+                <small>Crimson, Runen &amp; Glut-Funken</small>
+              </div>
+            </button>
+            <button class="theme-card" data-theme="cyber">
+              <span class="theme-swatch sw-cyber"></span>
+              <div>
+                <strong>Cyber Neon</strong>
+                <small>Hex-Tech, Blitze &amp; Hologramm</small>
+              </div>
+            </button>
+            <button class="theme-card" data-theme="sakura">
+              <span class="theme-swatch sw-sakura"></span>
+              <div>
+                <strong>Sakura Dream</strong>
+                <small>Roségold &amp; fallende Blüten</small>
+              </div>
+            </button>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Center Stage & Timeline -->
+      <main class="stage-area">
+        <div class="stage-toolbar">
+          <div class="stage-info">
+            <span id="phaseBadge" class="status-pill">Vorschau</span>
+            <span id="stageDimsLabel" class="muted">720 × 1280 (9:16)</span>
+          </div>
+          <div class="stage-toggles">
+            <span class="muted tiny-hint">Ziehen = Foto verschieben · Mausrad = Zoom</span>
+            <button id="jumpRevealBtn" class="btn btn-xs btn-secondary" title="Direkt zur offenen Karte springen">
+              Karte zeigen
+            </button>
+          </div>
+        </div>
+
+        <div class="canvas-wrapper" id="canvasWrapper">
+          <div class="canvas-frame">
+            <canvas id="stageCanvas" width="720" height="1280"></canvas>
+          </div>
+        </div>
+
+        <div class="timeline-bar">
+          <div class="timeline-controls">
+            <button id="playPauseBtn" class="play-btn" title="Abspielen / Pause (Leertaste)" aria-label="Abspielen">
+              <svg id="playIcon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                <polygon points="6 3 20 12 6 21 6 3"/>
+              </svg>
+              <svg id="pauseIcon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" hidden>
+                <rect x="6" y="4" width="4" height="16" rx="1"/>
+                <rect x="14" y="4" width="4" height="16" rx="1"/>
+              </svg>
+            </button>
+            <button id="stopBtn" class="icon-btn" title="Zum Anfang springen" aria-label="Stopp">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+                <rect x="5" y="5" width="14" height="14" rx="2"/>
+              </svg>
+            </button>
+            <span class="time-readout">
+              <strong id="currentTimeLabel">0.0s</strong>
+              <span class="muted"> / <span id="totalTimeLabel">8.2s</span></span>
+            </span>
+          </div>
+
+          <div class="timeline-track-wrap">
+            <div class="timeline-segments" id="timelineSegments"></div>
+            <input id="timelineScrubber" type="range" min="0" max="8.2" step="0.01" value="0" aria-label="Zeitleiste" />
+            <div class="timeline-playhead" id="timelinePlayhead"></div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Right Sidebar: Card Text, Framing, SFX & Export -->
+      <aside class="sidebar sidebar-right">
+        <div class="inspector-tabs">
+          <button class="ins-tab active" data-tab="cardTab">Karte</button>
+          <button class="ins-tab" data-tab="fxTab">FX &amp; Sound</button>
+          <button class="ins-tab" data-tab="videoTab">Video</button>
+        </div>
+
+        <!-- Tab: Card Info & Framing -->
+        <div id="cardTab" class="inspector-content active">
+          <div class="field">
+            <label for="charNameInput">Charakter-Name</label>
+            <input id="charNameInput" type="text" value="Celestia" placeholder="z. B. Raiden Shogun" />
+          </div>
+          <div class="field">
+            <label for="franchiseInput">Franchise / Serie / Spiel</label>
+            <input id="franchiseInput" type="text" value="STARLIGHT CHRONICLES" placeholder="z. B. Genshin Impact" />
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="cosplayerInput">Cosplayer-Tag</label>
+              <input id="cosplayerInput" type="text" value="@cosplayer" placeholder="@name" />
+            </div>
+            <div class="field">
+              <label for="photoCreditInput">Foto-Credit</label>
+              <input id="photoCreditInput" type="text" value="@photo" placeholder="Optional" />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="elementSelect">Element-Symbol</label>
+              <select id="elementSelect">
+                <option value="star" selected>✦ Stern / Astral</option>
+                <option value="fire">🔥 Feuer</option>
+                <option value="ice">❄ Eis / Frost</option>
+                <option value="moon">☾ Mond / Dark</option>
+                <option value="bolt">⚡ Blitz / Electro</option>
+                <option value="leaf">✿ Natur / Sakura</option>
+                <option value="heart">♥ Herz / Magic</option>
+                <option value="none">Kein Symbol</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="badgeTextInput">Badge-Text</label>
+              <input id="badgeTextInput" type="text" value="SSR" maxlength="6" placeholder="SSR" />
+            </div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="subhead">Foto-Ausschnitt auf der Karte</div>
+
+          <div class="field">
+            <label for="photoZoomInput">Zoom <span class="val" id="photoZoomVal">100%</span></label>
+            <input id="photoZoomInput" type="range" min="100" max="1000" step="1" value="100" />
+          </div>
+          <div class="field">
+            <label for="photoOffsetXInput">Verschiebung X <span class="val" id="photoOffsetXVal">0%</span></label>
+            <input id="photoOffsetXInput" type="range" min="-50" max="50" step="1" value="0" />
+          </div>
+          <div class="field">
+            <label for="photoOffsetYInput">Verschiebung Y <span class="val" id="photoOffsetYVal">0%</span></label>
+            <input id="photoOffsetYInput" type="range" min="-50" max="50" step="1" value="0" />
+          </div>
+          <button id="resetCropBtn" class="btn btn-sm btn-secondary w-full">Ausschnitt zentrieren</button>
+        </div>
+
+        <!-- Tab: FX & Sound -->
+        <div id="fxTab" class="inspector-content">
+          <div class="subhead">Synthetisierte Gacha-SFX</div>
+          <div class="checks-stack">
+            <label class="check-row">
+              <input id="sfxEnabledInput" type="checkbox" checked />
+              <span>Gacha-Soundeffekte abspielen &amp; exportieren</span>
+            </label>
+          </div>
+          <div class="field">
+            <label for="sfxVolumeInput">SFX-Lautstärke <span class="val" id="sfxVolumeVal">85%</span></label>
+            <input id="sfxVolumeInput" type="range" min="0" max="150" step="5" value="85" />
+          </div>
+          <div class="field">
+            <label for="musicVolumeInput">Musik-Lautstärke <span class="val" id="musicVolumeVal">45%</span></label>
+            <input id="musicVolumeInput" type="range" min="0" max="100" step="5" value="45" />
+          </div>
+          <div class="field">
+            <label for="sfxStyleSelect">Sound-Charakter</label>
+            <select id="sfxStyleSelect">
+              <option value="fantasy" selected>Astral / Kristallin (Fantasy)</option>
+              <option value="epic">Tief &amp; Kinoreif (Dark / Epic)</option>
+              <option value="cyber">Synth / Digital (Sci-Fi)</option>
+            </select>
+          </div>
+
+          <div class="divider"></div>
+          <div class="subhead">Visuelle Effekte</div>
+
+          <div class="field">
+            <label for="fxIntensityInput">Blitz- &amp; Leuchtstärke <span class="val" id="fxIntensityVal">100%</span></label>
+            <input id="fxIntensityInput" type="range" min="40" max="150" step="5" value="100" />
+          </div>
+          <div class="field">
+            <label for="foilStrengthInput">Holografie-Glanz (Foil) <span class="val" id="foilStrengthVal">65%</span></label>
+            <input id="foilStrengthInput" type="range" min="0" max="100" step="5" value="65" />
+          </div>
+          <div class="field">
+            <label for="fogStrengthInput">Nebel-Stärke <span class="val" id="fogStrengthVal">55%</span></label>
+            <input id="fogStrengthInput" type="range" min="0" max="100" step="5" value="55" />
+          </div>
+          <div class="checks-stack">
+            <label class="check-row">
+              <input id="showFogInput" type="checkbox" checked />
+              <span>Leichter Nebel (verschwindet beim Flip)</span>
+            </label>
+            <label class="check-row">
+              <input id="showRaysInput" type="checkbox" checked />
+              <span>Lichtstrahlen &amp; Runenkreis</span>
+            </label>
+            <label class="check-row">
+              <input id="showParticlesInput" type="checkbox" checked />
+              <span>Partikel &amp; Explosion beim Flip</span>
+            </label>
+            <label class="check-row">
+              <input id="showLightningInput" type="checkbox" checked />
+              <span>Energie-Blitze beim Aufladen</span>
+            </label>
+            <label class="check-row">
+              <input id="usePhotoBgInput" type="checkbox" checked />
+              <span>Unscharfes Foto als Hintergrund</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Tab: Video & Export -->
+        <div id="videoTab" class="inspector-content">
+          <div class="field">
+            <label for="aspectSelect">Auflösung &amp; Format</label>
+            <select id="aspectSelect">
+              <option value="720x1280" selected>720 × 1280 (9:16 Reels / TikTok)</option>
+              <option value="1080x1920">1080 × 1920 (9:16 Full HD)</option>
+              <option value="2160x3840">2160 × 3840 (9:16 4K Hochformat)</option>
+              <option value="1080x1350">1080 × 1350 (4:5 Instagram)</option>
+              <option value="1080x1080">1080 × 1080 (1:1 Quadrat)</option>
+              <option value="1280x720">1280 × 720 (16:9 Querformat)</option>
+              <option value="3840x2160">3840 × 2160 (16:9 4K Querformat)</option>
+            </select>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="fpsSelect">FPS</label>
+              <select id="fpsSelect">
+                <option value="30" selected>30 fps</option>
+                <option value="60">60 fps</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="exportFormatSelect">Container</label>
+              <select id="exportFormatSelect">
+                <option value="auto" selected>Auto (MP4)</option>
+                <option value="webm">WebM (VP9)</option>
+                <option value="mp4">MP4 (H.264)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="subhead">Timing der Pull-Animation</div>
+
+          <div class="field">
+            <label for="introDurInput">Einzug (Karten fliegen rein) <span class="val" id="introDurVal">1.1s</span></label>
+            <input id="introDurInput" type="range" min="0.5" max="3.0" step="0.1" value="1.1" />
+          </div>
+          <div class="field">
+            <label for="chargeDurInput">Aufladen &amp; Blitze <span class="val" id="chargeDurVal">1.9s</span></label>
+            <input id="chargeDurInput" type="range" min="1.0" max="4.0" step="0.1" value="1.9" />
+          </div>
+          <div class="field">
+            <label for="revealDurInput">Offene Karte zeigen <span class="val" id="revealDurVal">4.0s</span></label>
+            <input id="revealDurInput" type="range" min="2.0" max="8.0" step="0.2" value="4.0" />
+          </div>
+
+          <div class="export-summary">
+            <div>Gesamtdauer: <strong id="exportTotalDurLabel">8.2 s</strong></div>
+            <div class="muted small" id="codecSupportNote">Prüfe Browser-Codecs…</div>
+          </div>
+          <p class="muted small" style="margin: 8px 0 0; line-height: 1.4;">
+            Tipp: <strong>Frame-für-Frame (WebCodecs)</strong> rendert asynchron Bild für Bild – garantiert flüssig, auch in 4K auf langsamen PCs.
+          </p>
+        </div>
+
+        <!-- Social Media Panel (bottom right under tabs; toggle by typing "florian" in FX & Sound tab) -->
+        <div id="socialPanel" class="social-panel">
+          <div class="social-title">Social Media</div>
+          <div class="social-links">
+            <a class="social-link social-ig" href="https://www.instagram.com/fs_fotografie/" target="_blank" rel="noopener noreferrer" title="Instagram: @fs_fotografie">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2.5" y="2.5" width="19" height="19" rx="5"/>
+                <circle cx="12" cy="12" r="4"/>
+                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+              </svg>
+              <span>fs_fotografie</span>
+            </a>
+            <a class="social-link social-yt" href="https://www.youtube.com/@cosplayfotografie" target="_blank" rel="noopener noreferrer" title="YouTube: @cosplayfotografie">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                <path d="M22.5 7.2a2.7 2.7 0 0 0-1.9-1.9C18.9 4.8 12 4.8 12 4.8s-6.9 0-8.6.5A2.7 2.7 0 0 0 1.5 7.2 28.4 28.4 0 0 0 1 12a28.4 28.4 0 0 0 .5 4.8 2.7 2.7 0 0 0 1.9 1.9c1.7.5 8.6.5 8.6.5s6.9 0 8.6-.5a2.7 2.7 0 0 0 1.9-1.9A28.4 28.4 0 0 0 23 12a28.4 28.4 0 0 0-.5-4.8ZM9.8 15.1V8.9l5.7 3.1-5.7 3.1Z"/>
+              </svg>
+              <span>YouTube</span>
+            </a>
+            <a class="social-link social-ig" href="https://www.instagram.com/cosplayfotografie/" target="_blank" rel="noopener noreferrer" title="Instagram: @cosplayfotografie">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2.5" y="2.5" width="19" height="19" rx="5"/>
+                <circle cx="12" cy="12" r="4"/>
+                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+              </svg>
+              <span>cosplayfotografie</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Export Progress Modal -->
+  <div id="exportModal" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <h3>Gacha-Video wird erzeugt…</h3>
+      <p class="muted" id="exportModalStatus">Initialisiere Bild &amp; Sound-Export…</p>
+      <div class="progress-bar">
+        <div class="progress-fill" id="exportProgressFill" style="width: 0%"></div>
+      </div>
+      <div class="modal-meta">
+        <span id="exportProgressPct">0%</span>
+        <span id="exportProgressTime">0.0s / 0.0s</span>
+      </div>
+      <div class="modal-actions">
+        <button id="cancelExportBtn" class="btn btn-secondary">Abbrechen</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="mp4-muxer.min.js"></script>
+  <script src="audio.js"></script>
+  <script src="renderer.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
