@@ -2,8 +2,8 @@
 
 Eine Sammlung aus **3 browserbasierten HTML5-Tools**, mit denen du aus deinen bearbeiteten Cosplay- und Porträtfotos direkt kurze, flüssige Reels/TikToks/Shorts erstellen kannst – **100 % lokal im Browser**, ohne Installation, ohne Server und ohne Cloud-Upload.
 
-> **Live-Demo (GitHub Pages):** `https://DEIN-USERNAME.github.io/DEIN-REPO/`  
-> *(Ersetze `DEIN-USERNAME` und `DEIN-REPO` nach dem Hochladen mit deinem GitHub-Namen und Repository-Namen.)*
+> Live-Demo (GitHub Pages): https://cosplayfotografie.github.io/Cosplay-Video-Studio/
+
 
 ---
 
